@@ -1,0 +1,31 @@
+
+# Java build files
+**/target/
+*.class
+
+# Eclipse files
+.metadata/
+.settings/
+.classpath
+.project
+
+# Node dependencies and builds
+**/node_modules/
+**/dist/
+
+# Environment and local configuration
+.env
+.env.*
+!.env.example
+application-local.properties
+
+# Logs
+*.log
+
+# IDE files
+.vscode/
+.idea/
+
+# Operating system files
+.DS_Store
+Thumbs.db
