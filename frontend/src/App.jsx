@@ -17,6 +17,63 @@ const API =
 const WS_URL =
   import.meta.env.VITE_WS_URL || 'ws://localhost:8080/ws/updates';
 
+// Convert backend timestamps into valid JavaScript dates.
+// Render normally uses UTC. LocalDateTime values from the
+// backend do not contain a timezone, so append Z to indicate UTC.
+function parseBackendTimestamp(timestamp) {
+  if (!timestamp) return null;
+
+  let value = timestamp;
+
+  if (
+    typeof value === 'string' &&
+    !/(Z|[+-]\d{2}:\d{2})$/i.test(value)
+  ) {
+    value = `${value}Z`;
+  }
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) {
+    return null;
+  }
+
+  return date;
+}
+
+// Format date and time in Indian Standard Time
+function formatIST(timestamp) {
+  const date = parseBackendTimestamp(timestamp);
+
+  if (!date) return '—';
+
+  return date.toLocaleString('en-IN', {
+    timeZone: 'Asia/Kolkata',
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: true
+  });
+}
+
+// Format time only in Indian Standard Time
+function formatISTTime(timestamp) {
+  const date = parseBackendTimestamp(timestamp);
+
+  if (!date) return '—';
+
+  return date.toLocaleTimeString('en-IN', {
+    timeZone: 'Asia/Kolkata',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: true
+  });
+}
+
 // Common API request function
 async function request(path, options = {}) {
   const response = await fetch(API + path, {
@@ -296,9 +353,7 @@ export default function App() {
                     <td>{d.location}</td>
 
                     <td>
-                      {d.lastSeenAt
-                        ? new Date(d.lastSeenAt).toLocaleString()
-                        : '—'}
+                      {formatIST(d.lastSeenAt)}
                     </td>
 
                     <td>
@@ -388,7 +443,7 @@ export default function App() {
                 <p>{i.details}</p>
 
                 <small>
-                  {i.deviceId} · {new Date(i.createdAt).toLocaleString()}
+                  {i.deviceId} · {formatIST(i.createdAt)}
                 </small>
               </div>
 
@@ -443,7 +498,7 @@ export default function App() {
               </div>
 
               <time>
-                {new Date(e.eventTimestamp).toLocaleTimeString()}
+                {formatISTTime(e.eventTimestamp)}
               </time>
             </div>
           ))}
